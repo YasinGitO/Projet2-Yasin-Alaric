@@ -4,15 +4,21 @@ import pygame
 
 from interface.affichage import charger_images, dessiner_partie
 from interface.sons import SonsJeu
-from jeu.constantes import HAUTEUR_TERRAIN, LARGEUR_TERRAIN, EtatPartie
+from jeu.constantes import (
+    HAUTEUR_TERRAIN,
+    LARGEUR_TERRAIN,
+    EtatPartie,
+    EvenementPartie,
+)
 from jeu.partie import Partie
-from jeu.projectiles import Mine, Projectile
+from jeu.projectiles import Mine, Projectile, Laser
 
 # Touche -> arme. Pour ajouter une arme, crée une sous-classe de
 # Projectile et ajoute une ligne ici.
 ARMES = {
     pygame.K_SPACE: Projectile,
     pygame.K_x: Mine,
+    pygame.K_l: Laser
 }
 IMAGES_PAR_SECONDE = 60
 
@@ -50,6 +56,9 @@ def main():
 
         partie.actualiser()
         sons.jouer(partie.recuperer_evenements())
+        # Le son du laser est long : on le coupe dès que le faisceau disparaît.
+        if not partie.arme_active(Laser):
+            sons.arreter(EvenementPartie.LASER_TIR)
 
         dessiner_partie(ecran, police, partie, images)
         pygame.display.flip()
