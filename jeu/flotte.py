@@ -33,6 +33,7 @@ class Flotte:
     """
 
     VITESSE = 2
+    BONUS_VITESSE_MAX = 4   # pixels gagnés quand il reste presque aucun ennemi
     DESCENTE = 25
     # Placement de la grille au début d'une vague (en pixels)
     X_DEPART = 230      # bord gauche de la première colonne
@@ -56,6 +57,8 @@ class Flotte:
                     y = self.Y_DEPART + ligne * self.ECART_RANGEES
                     self._ennemis.append(creer_ennemi(case, x, y))
 
+        self._nombre_depart = max(1, len(self._ennemis))
+
     def __iter__(self):
         """Parcourt les ennemis encore en jeu (générateur)."""
         yield from self._ennemis
@@ -68,13 +71,22 @@ class Flotte:
         """Retire un ennemi éliminé de la flotte."""
         self._ennemis.remove(ennemi)
 
+    def vitesse(self):
+        """Renvoie la vitesse actuelle : plus il reste peu d'ennemis, plus ça va vite.
+
+        Elle part de VITESSE et gagne jusqu'à BONUS_VITESSE_MAX pixels
+        quand il ne reste presque plus d'ennemis.
+        """
+        elimines = self._nombre_depart - len(self._ennemis)
+        return self.VITESSE + elimines * self.BONUS_VITESSE_MAX // self._nombre_depart
+
     def deplacer(self, largeur_ecran):
         """Avance la flotte, ou la fait descendre et repartir au bord.
 
         :param largeur_ecran: Largeur du terrain en pixels.
         :type largeur_ecran: int
         """
-        distance = self._direction * self.VITESSE
+        distance = self._direction * self.vitesse()
         touche_bord = any(
             e.x + distance < 0 or e.x + e.largeur + distance > largeur_ecran
             for e in self._ennemis

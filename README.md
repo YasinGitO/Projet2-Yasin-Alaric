@@ -218,6 +218,8 @@ Une fenêtre s'ouvre avec « SPACE INVADERS ». Appuie sur **Entrée** pour joue
 | ← / → | Déplacer le vaisseau |
 | Espace | Tir normal (un seul à l'écran à la fois) |
 | X | Lancer une mine (une seule à la fois) |
+| L | Tirer le laser (3 secondes), s'il te reste une charge. Les ennemis lâchent parfois un bonus « L » : ramasse-le pour gagner une charge. |
+| (croix verte) | Un ennemi tué lâche parfois une croix verte : attrape-la pour gagner une vie (5 au maximum). La flotte accélère quand il reste moins d'ennemis. |
 | Entrée | Jouer ou rejouer |
 
 La mine monte jusqu'au milieu de l'écran, s'arrête, puis explose quand un
@@ -490,7 +492,7 @@ Lance les tests après **chaque** modification :
 | Windows | `.\.venv\Scripts\python -m unittest discover -s tests` |
 | macOS ou Linux | `.venv/bin/python -m unittest discover -s tests` |
 
-Aujourd'hui, **24 tests** passent. Tu dois voir `OK` à la fin.
+Aujourd'hui, **34 tests** passent. Tu dois voir `OK` à la fin.
 
 Dans **PyCharm**, tu peux aussi faire un clic droit sur le dossier `tests` puis
 *Run 'Python tests in tests'*. Dans **VS Code**, le plus simple est de taper la

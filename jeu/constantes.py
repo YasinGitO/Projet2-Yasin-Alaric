@@ -26,5 +26,8 @@ class EvenementPartie(Enum):
     MINE_LANCEE = auto()
     EXPLOSION_MINE = auto()
     IMPACT_JOUEUR = auto()
+    BONUS_PRIS = auto()
     VICTOIRE = auto()
     DEFAITE = auto()
+    LASER_TIR = auto()
+    LASER_PRIS = auto()

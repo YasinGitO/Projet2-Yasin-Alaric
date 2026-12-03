@@ -9,6 +9,7 @@ class Vaisseau(Entite):
     LARGEUR = 48
     HAUTEUR = 24
     VITESSE = 5   # pixels par tour
+    VIES_MAX = 5
 
     def __init__(self, x, y, vies=3):
         """Place le vaisseau avec ses vies de départ.
@@ -45,6 +46,11 @@ class Vaisseau(Entite):
         """
         limite_droite = largeur_ecran - self.largeur
         self._x = min(max(0, self._x + distance), limite_droite)
+
+    def gagner_vie(self):
+        """Ajoute une vie, sans dépasser VIES_MAX."""
+        if self._vies < self.VIES_MAX:
+            self._vies += 1
 
     def perdre_vie(self):
         """Retire une vie si le vaisseau en a encore."""

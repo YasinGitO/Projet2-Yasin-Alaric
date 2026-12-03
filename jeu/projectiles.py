@@ -20,6 +20,11 @@ class Projectile(Entite):
     VITESSE = 8
     EVENEMENT_TIR = EvenementPartie.TIR_JOUEUR
     EVENEMENT_IMPACT = None
+    DETRUIT_A_L_IMPACT = True
+    CHARGES_REQUISES = False   # True : il faut ramasser un bonus pour tirer
+
+    def suivre(self, joueur):
+        """Par défaut, un projectile ne suit pas le vaisseau."""
 
     def __init__(self, x, y, direction=-1):
         """Place un tir à l'endroit où il apparaît.
@@ -118,3 +123,63 @@ class Mine(Projectile):
         proche_x = max(gauche, min(x, gauche + largeur))
         proche_y = max(haut, min(y, haut + hauteur))
         return (x - proche_x) ** 2 + (y - proche_y) ** 2 <= rayon ** 2
+
+
+
+class Laser(Projectile):
+    """Faisceau vertical qui suit le vaisseau et blesse les ennemis à intervalles réguliers."""
+
+    LARGEUR = 10
+    DUREE = 180          # tours de jeu (3 s à 60 images/s)
+    DELAI_DEGATS = 30    # attente avant de retoucher le même ennemi (0,5 s)
+    EVENEMENT_TIR = EvenementPartie.LASER_TIR
+    DETRUIT_A_L_IMPACT = False
+    CHARGES_REQUISES = True
+
+    def __init__(self, x, y):
+        """Prépare un faisceau qui dure DUREE tours."""
+        super().__init__(x, y)
+        self._tours_restants = self.DUREE
+        self._dernier_coup = {}   # ennemi -> tours restants lors de son dernier coup
+
+    @property
+    def tours_restants(self):
+        """Tours avant la fin du faisceau, en lecture seule."""
+        return self._tours_restants
+
+    @property
+    def age(self):
+        """Tours écoulés depuis le tir."""
+        return self.DUREE - self._tours_restants
+
+    def suivre(self, joueur):
+        """Recentre le faisceau sur le vaisseau."""
+        self._x = joueur.x + joueur.largeur // 2
+
+    def avancer(self):
+        """Ne bouge pas : fait seulement avancer le compte à rebours."""
+        self._tours_restants -= 1
+
+    def zone_collision(self):
+        """Rectangle du haut de l'écran jusqu'au vaisseau."""
+        return self.x - self.largeur // 2, 0, self.largeur, self.y
+
+    def est_sorti(self):
+        """Indique si le faisceau est épuisé."""
+        return self._tours_restants <= 0
+
+    def ennemis_touches(self, ennemis):
+        """Touche chaque ennemi dès qu'il entre dans le faisceau.
+
+        Un même ennemi n'est retouché qu'après DELAI_DEGATS tours. La flotte
+        accélère : un coup à intervalles fixes la laisserait passer.
+        """
+        touches = [
+            e for e in ennemis
+            if self.touche(e)
+            and (e not in self._dernier_coup
+                 or self._dernier_coup[e] - self._tours_restants >= self.DELAI_DEGATS)
+        ]
+        for ennemi in touches:
+            self._dernier_coup[ennemi] = self._tours_restants
+        return touches
