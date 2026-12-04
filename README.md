@@ -549,3 +549,7 @@ Sous Windows, remplace `.venv/bin/` par `.\.venv\Scripts\`.
 | pip échoue en compilant pygame | Ton `.venv` utilise Python 3.13 ou 3.14. Supprime `.venv` et refais l'étape 3 avec 3.12. |
 | Pas de son | Pas grave, le jeu fonctionne sans carte son. |
 | `KeyError: Pas d'image pour ...` | Ta classe n'hérite ni d'Ennemi ni de Projectile. |
+
+## Étape 9 : Le Laser
+
+Une fois que vous récupérez le laser appuyez sur la touche 'L' afin de l'utiliser 
